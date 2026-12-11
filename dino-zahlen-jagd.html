@@ -523,6 +523,7 @@ body {
   .dino-item { font-size: 2.2rem; }
 }
 </style>
+<link rel="stylesheet" href="shared/polish.css">
 </head>
 <body>
 <div class="bg"></div>
@@ -644,6 +645,7 @@ var LEVELS = [
 ];
 var TOTAL_LEVELS = LEVELS.length;
 var GAME_ID     = 'dino';
+var DINO_NAMES = ['Dinos','Langh\u00e4lse','Krokodile','Schildkr\u00f6ten','Fr\u00f6sche','Schlangen','Eidechsen','Eulen'];
 
 // Profil, Alter und Fortschritt kommen aus shared/arcade.js
 function getActiveProfile(){ return Arcade.getActiveProfile(); }
@@ -687,10 +689,12 @@ function startGame() {
 function newRound() {
   state.busy=false;
   var lvl=LEVELS[Math.min(state.level-1,LEVELS.length-1)];
-  var count=Math.floor(Math.random()*lvl.maxCount)+1;
+  var count;
+  do { count=Math.floor(Math.random()*lvl.maxCount)+1; } while(lvl.maxCount>1 && count===state.currentCount);
   state.currentCount=count;
   var dinoIdx=lvl.dinoPool[Math.floor(Math.random()*lvl.dinoPool.length)];
   var dinoEmoji=DINOS[dinoIdx];
+  document.getElementById('sceneQuestion').textContent='Wie viele '+DINO_NAMES[dinoIdx]+' siehst du?';
   var grid=document.getElementById('dinoGrid'); grid.innerHTML='';
   for(var i=0;i<count;i++){
     var el=document.createElement('div'); el.className='dino-item';
