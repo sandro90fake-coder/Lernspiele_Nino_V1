@@ -120,7 +120,8 @@
   }
   function makeUnique() {
     var q = null;
-    for (var i = 0; i < 40; i++) { q = cfg.make(S.level); if (!S.used[S.level + ':' + q.key]) break; }
+    for (var i = 0; i < 40; i++) { q = cfg.make(S.level); if (!S.used[S.level + ':' + q.key] && q.key !== S.lastKey) break; }
+    S.lastKey = q.key;
     S.used[S.level + ':' + q.key] = true;
     return q;
   }

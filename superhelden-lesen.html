@@ -148,7 +148,10 @@ body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--text);mi
 @keyframes sparkFly{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
 
 @media(max-width:400px){.word-display{font-size:2.6rem}.choice-emoji{font-size:2.4rem}}
+.choice-word{display:none}
+.choice-btn{min-height:130px;justify-content:center}
 </style>
+<link rel="stylesheet" href="shared/polish.css">
 </head>
 <body>
 <div class="bg">
@@ -238,54 +241,46 @@ body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--text);mi
 // ── Word bank: {word, emoji, distractors:[{word,emoji}]} ──
 // Each entry: the TARGET word+emoji, plus distractors shown as wrong choices
 var WORD_BANK = [
-  // Level 1 — 3-4 Buchstaben, sehr einfach
-  {word:'HUT',   emoji:'\u{1F3A9}', lvl:1},
-  {word:'BALL',  emoji:'\u26BD',    lvl:1},
-  {word:'BUCH',  emoji:'\u{1F4D6}', lvl:1},
-  {word:'CAPE',  emoji:'\u{1F9E3}', lvl:1},
-  {word:'STERN', emoji:'\u2B50',    lvl:1},
-  // Level 2 — 4-5 Buchstaben
-  {word:'HELD',  emoji:'\u{1F9B8}', lvl:2},
+  {word:'HUT', emoji:'\u{1F3A9}', lvl:1},
+  {word:'BALL', emoji:'\u{26BD}', lvl:1},
+  {word:'BUCH', emoji:'\u{1F4D6}', lvl:1},
+  {word:'STERN', emoji:'\u{2B50}', lvl:1},
+  {word:'MOND', emoji:'\u{1F319}', lvl:1},
+  {word:'BLITZ', emoji:'\u{26A1}', lvl:2},
   {word:'FAUST', emoji:'\u{1F44A}', lvl:2},
-  {word:'BLITZ', emoji:'\u26A1',    lvl:2},
-  {word:'SCHILD',emoji:'\u{1F6E1}', lvl:2},
-  {word:'KRAFT', emoji:'\u{1F4AA}', lvl:2},
-  // Level 3
-  {word:'MASKE',  emoji:'\u{1F9B9}', lvl:3},
-  {word:'FLUG',   emoji:'\u{1F6EB}', lvl:3},
-  {word:'FEUER',  emoji:'\u{1F525}', lvl:3},
-  {word:'RIESE',  emoji:'\u{1F9CC}', lvl:3},
-  {word:'LASER',  emoji:'\u{1F52B}', lvl:3},
-  // Level 4
-  {word:'NINJA',  emoji:'\u{1F977}', lvl:4},
+  {word:'HELD', emoji:'\u{1F9B8}', lvl:2},
+  {word:'HERZ', emoji:'\u{2764}\u{FE0F}', lvl:2},
+  {word:'BAUM', emoji:'\u{1F333}', lvl:2},
+  {word:'FEUER', emoji:'\u{1F525}', lvl:3},
+  {word:'KRONE', emoji:'\u{1F451}', lvl:3},
+  {word:'PFEIL', emoji:'\u{1F3F9}', lvl:3},
+  {word:'ROBOT', emoji:'\u{1F916}', lvl:3},
+  {word:'NINJA', emoji:'\u{1F977}', lvl:3},
   {word:'DRACHE', emoji:'\u{1F409}', lvl:4},
-  {word:'ROBOT',  emoji:'\u{1F916}', lvl:4},
-  {word:'PFEIL',  emoji:'\u{1F3F9}', lvl:4},
-  {word:'SCHWERT',emoji:'\u2694',    lvl:4},
-  // Level 5
-  {word:'RETTER', emoji:'\u{1F478}', lvl:5},
-  {word:'TURM',   emoji:'\u{1F5FC}', lvl:5},
+  {word:'DIAMANT', emoji:'\u{1F48E}', lvl:4},
+  {word:'MAGNET', emoji:'\u{1F9F2}', lvl:4},
+  {word:'SCHIFF', emoji:'\u{1F6A2}', lvl:4},
+  {word:'TRAKTOR', emoji:'\u{1F69C}', lvl:4},
+  {word:'RAKETE', emoji:'\u{1F680}', lvl:5},
+  {word:'SCHLOSS', emoji:'\u{1F3F0}', lvl:5},
   {word:'WASSER', emoji:'\u{1F4A7}', lvl:5},
-  {word:'DONNER', emoji:'\u{26C8}',  lvl:5},
-  {word:'SCHUTZ', emoji:'\u{1F6E1}', lvl:5},
-  // Level 6
-  {word:'ZAUBERER',emoji:'\u{1F9D9}',lvl:6},
-  {word:'RAKETE', emoji:'\u{1F680}', lvl:6},
-  {word:'DIAMANT',emoji:'\u{1F48E}', lvl:6},
-  {word:'PANZER', emoji:'\u{1F6E1}', lvl:6},
-  {word:'TITAN',  emoji:'\u{1F9CE}', lvl:6},
-  // Level 7
-  {word:'KRISTALL',emoji:'\u{1F48E}',lvl:7},
-  {word:'PORTAL', emoji:'\u{1F300}', lvl:7},
-  {word:'MAGIER', emoji:'\u{1F9D9}', lvl:7},
-  {word:'RUESTUNG',emoji:'\u{1F6E1}',lvl:7},
-  {word:'LEGENDE',emoji:'\u{1F3C6}', lvl:7},
-  // Level 8
-  {word:'UNIVERSUM',emoji:'\u{1F30C}',lvl:8},
-  {word:'GALAXIE',emoji:'\u{1F30C}', lvl:8},
-  {word:'CHAMPION',emoji:'\u{1F3C6}',lvl:8},
-  {word:'ULTIMATE',emoji:'\u2B50',   lvl:8},
-  {word:'TITAN',   emoji:'\u{1F9CE}',lvl:8},
+  {word:'VULKAN', emoji:'\u{1F30B}', lvl:5},
+  {word:'SCHWERT', emoji:'\u{2694}\u{FE0F}', lvl:5},
+  {word:'ZAUBERER', emoji:'\u{1F9D9}', lvl:6},
+  {word:'PLANET', emoji:'\u{1FA90}', lvl:6},
+  {word:'KOMET', emoji:'\u{2604}\u{FE0F}', lvl:6},
+  {word:'REGENBOGEN', emoji:'\u{1F308}', lvl:6},
+  {word:'ASTRONAUT', emoji:'\u{1F9D1}\u{200D}\u{1F680}', lvl:6},
+  {word:'HUBSCHRAUBER', emoji:'\u{1F681}', lvl:7},
+  {word:'FEUERWEHR', emoji:'\u{1F692}', lvl:7},
+  {word:'SCHMETTERLING', emoji:'\u{1F98B}', lvl:7},
+  {word:'ELEFANT', emoji:'\u{1F418}', lvl:7},
+  {word:'KROKODIL', emoji:'\u{1F40A}', lvl:7},
+  {word:'DINOSAURIER', emoji:'\u{1F996}', lvl:8},
+  {word:'K\u00c4NGURU', emoji:'\u{1F998}', lvl:8},
+  {word:'NASHORN', emoji:'\u{1F98F}', lvl:8},
+  {word:'FLAMINGO', emoji:'\u{1F9A9}', lvl:8},
+  {word:'SCHILDKR\u00d6TE', emoji:'\u{1F422}', lvl:8},
 ];
 
 // Hero ranks unlocked per level
@@ -367,7 +362,7 @@ function buildChoices(target){
   // Collect distractors from other words (different emoji)
   var others=[];
   for(var i=0;i<WORD_BANK.length;i++){
-    if(WORD_BANK[i].word!==target.word && WORD_BANK[i].emoji!==target.emoji)
+    if(WORD_BANK[i].word!==target.word && WORD_BANK[i].emoji!==target.emoji && WORD_BANK[i].lvl<=Math.max(2,state.level))
       others.push(WORD_BANK[i]);
   }
   // Shuffle and pick 3
@@ -397,7 +392,7 @@ function newWord(){
     var btn=document.createElement('button');
     btn.className='choice-btn';
     btn.setAttribute('data-word', c.word);
-    btn.innerHTML='<div class="choice-emoji">'+c.emoji+'</div><div class="choice-word">'+c.word+'</div>';
+    btn.setAttribute('aria-label',c.word);btn.innerHTML='<div class="choice-emoji">'+c.emoji+'</div><div class="choice-word">'+c.word+'</div>';
     (function(w){
       btn.onclick=function(){ handleChoice(this, w===word.word, w); };
     })(c.word);
