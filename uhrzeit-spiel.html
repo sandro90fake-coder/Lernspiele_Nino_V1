@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Uhrzeiten-Held</title>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap');
 :root{
   --dark:#0a0e1a;--card:#111827;--card2:#1e2940;--border:#2a3f6a;
   --text:#e8f0ff;--muted:#5a7099;--yellow:#ffe94d;--orange:#ff8c42;
@@ -203,6 +203,7 @@ body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--text);mi
   </div>
 </div>
 
+<script src="shared/arcade.js"></script>
 <script>
 // Time types by level:
 // L1-2: full hours only
@@ -210,9 +211,13 @@ body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--text);mi
 // L5-6: full + half + quarter past
 // L7-8: full + half + quarter past + quarter to
 
-var STORAGE_KEY='matheArcadeProfiles';
-var ACTIVE_KEY='matheArcadeActiveProfile';
 var GAME_ID='uhrzeit';
+
+// Profil, Alter und Fortschritt kommen aus shared/arcade.js
+function getActiveProfile(){ return Arcade.getActiveProfile(); }
+function escHtml(s){ return Arcade.esc(s); }
+function saveGameResult(score, correct){ Arcade.saveResult(GAME_ID, {score:score, correct:correct, level:Math.min(state.level, TOTAL_LEVELS)}); }
+function renderProfileBadge(){ Arcade.renderBadge('profileBadge', GAME_ID, TOTAL_LEVELS); }
 var ROUNDS_PER_LEVEL=6;
 var TOTAL_LEVELS=8;
 
@@ -247,33 +252,8 @@ var state={level:1,round:1,score:0,correct:0,wrong:0,busy:false,lastIdx:-1,usedI
 var MSG_RIGHT=['Super!','Genau!','Richtig!','Toll!','Wow!','Perfekt!'];
 var MSG_WRONG=['Fast!','Nochmal!','Schau auf die Zeiger!','Probier nochmal!'];
 
-function loadProfiles(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{};}catch(e){return{};}}
-function saveProfiles(p){localStorage.setItem(STORAGE_KEY,JSON.stringify(p));}
-function getActiveId(){return localStorage.getItem(ACTIVE_KEY)||null;}
-function getActiveProfile(){var p=loadProfiles(),id=getActiveId();return(id&&p[id])?p[id]:null;}
-function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function goHome(){window.location.href='index.html';}
 
-function saveGameResult(score,correct){
-  var id=getActiveId();if(!id)return;
-  var profiles=loadProfiles();if(!profiles[id])return;
-  if(!profiles[id].games)profiles[id].games={};
-  var g=profiles[id].games[GAME_ID]||{bestScore:0,totalRight:0,gamesPlayed:0};
-  g.bestScore=Math.max(g.bestScore,score);g.totalRight+=correct;g.gamesPlayed=(g.gamesPlayed||0)+1;
-  profiles[id].games[GAME_ID]=g;saveProfiles(profiles);
-}
-
-function renderProfileBadge(){
-  var el=document.getElementById('profileBadge'),p=getActiveProfile();
-  if(p){
-    var g=(p.games&&p.games[GAME_ID])||{},best=g.bestScore||0;
-    el.innerHTML='<div class="profile-badge"><div class="pb-avatar">'+p.avatar+'</div>'
-      +'<div><div class="pb-name">'+escHtml(p.name)+'</div>'
-      +'<div class="pb-sub">'+(best>0?'\u2B50 Bestpunktzahl: '+best:'Noch nicht gespielt')+'</div></div></div>';
-  }else{
-    el.innerHTML='<div class="pb-nosave">&#x26A0; Kein Profil &mdash; auf der <a href="index.html" style="color:var(--green)">Hauptseite</a> anlegen!</div>';
-  }
-}
 
 function showScreen(id){var ss=document.querySelectorAll('.screen');for(var i=0;i<ss.length;i++)ss[i].classList.remove('active');document.getElementById(id).classList.add('active');}
 
@@ -462,7 +442,7 @@ function showWin(){
 function startGame(){
   var p=getActiveProfile();
   state.playerName=p?p.name:'Held';
-  state.level=1;state.round=1;state.score=0;state.correct=0;state.wrong=0;
+  state.level=Arcade.startLevel(GAME_ID,TOTAL_LEVELS);state.round=1;state.score=0;state.correct=0;state.wrong=0;
   state.busy=false;state.lastIdx=-1;state.usedIdx=[];
   showScreen('gameScreen');newRound();
 }

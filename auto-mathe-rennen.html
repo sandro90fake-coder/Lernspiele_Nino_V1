@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Auto Mathe-Rennen</title>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap');
 :root{
   --red:#e63946;--orange:#ff6b35;--yellow:#ffd60a;
   --dark:#0d0d0d;--card:#16213e;--card2:#0f3460;
@@ -314,6 +314,7 @@ body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradi
   </div>
 </div>
 
+<script src="shared/arcade.js"></script>
 <script>
 var CARS = [
   {name:'Basis-Renner',    emoji:'\u{1F697}', upgrade:'Motor aufgeruestet!'},
@@ -331,9 +332,13 @@ var CARS = [
 var COUNT_CARS = ['\u{1F697}','\u{1F699}','\u{1F695}','\u{1F693}','\u{1F3CE}'];
 
 var QPERLEVEL = 3, TOTAL_LEVELS = 10, TURBO_TIME = 8000;
-var STORAGE_KEY = 'matheArcadeProfiles';
-var ACTIVE_KEY  = 'matheArcadeActiveProfile';
 var GAME_ID     = 'auto';
+
+// Profil, Alter und Fortschritt kommen aus shared/arcade.js
+function getActiveProfile(){ return Arcade.getActiveProfile(); }
+function escHtml(s){ return Arcade.esc(s); }
+function saveGameResult(score, correct){ Arcade.saveResult(GAME_ID, {score:score, correct:correct, level:Math.min(state.level, TOTAL_LEVELS)}); }
+function renderProfileBadge(){ Arcade.renderBadge('profileBadge', GAME_ID, TOTAL_LEVELS); }
 
 var state = {
   level:1, score:0, correct:0, wrong:0, questionInLevel:0,
@@ -349,31 +354,6 @@ var MSG_RIGHT = ['Super!','Richtig!','Genial!','Boom!','Perfekt!'];
 var MSG_WRONG = ['Nochmal!','Nicht ganz...','Weiter so!','Probier nochmal!'];
 
 // ── Profile ──
-function loadProfiles(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{};}catch(e){return{};} }
-function saveProfiles(p){ localStorage.setItem(STORAGE_KEY,JSON.stringify(p)); }
-function getActiveId(){ return localStorage.getItem(ACTIVE_KEY)||null; }
-function getActiveProfile(){ var p=loadProfiles(),id=getActiveId(); return(id&&p[id])?p[id]:null; }
-function saveGameResult(score,correct){
-  var id=getActiveId(); if(!id) return;
-  var profiles=loadProfiles(); if(!profiles[id]) return;
-  if(!profiles[id].games) profiles[id].games={};
-  var g=profiles[id].games[GAME_ID]||{bestScore:0,totalRight:0,gamesPlayed:0};
-  g.bestScore=Math.max(g.bestScore,score); g.totalRight+=correct;
-  g.gamesPlayed=(g.gamesPlayed||0)+1;
-  profiles[id].games[GAME_ID]=g; saveProfiles(profiles);
-}
-function renderProfileBadge(){
-  var el=document.getElementById('profileBadge'), p=getActiveProfile();
-  if(p){
-    var g=(p.games&&p.games[GAME_ID])||{}, best=g.bestScore||0;
-    el.innerHTML='<div class="profile-badge"><div class="pb-avatar">'+p.avatar+'</div>'
-      +'<div><div class="pb-name">'+escHtml(p.name)+'</div>'
-      +'<div class="pb-sub">'+(best>0?'\u2B50 Bestpunktzahl: '+best:'Noch nicht gespielt')+'</div></div></div>';
-  } else {
-    el.innerHTML='<div class="pb-nosave">&#x26A0; Kein Profil &mdash; Punkte werden nicht gespeichert</div>';
-  }
-}
-function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function goHome(){ window.location.href='index.html'; }
 
 // ── Digit slider ──
@@ -556,7 +536,7 @@ function startGame(){
   state.playerName=p?p.name:'Rennfahrer';
   state.mode=selectedMode; state.turbo=turboEnabled; state.digitMode=digitMode;
   state.countMode=countEnabled;
-  state.level=1;state.score=0;state.correct=0;state.wrong=0;state.questionInLevel=0;
+  state.level=Arcade.startLevel(GAME_ID,TOTAL_LEVELS);state.score=0;state.correct=0;state.wrong=0;state.questionInLevel=0;
   state.lastKey='';
 
   showScreen('gameScreen'); updateHUD(); updateCar(); updateProgressBar();

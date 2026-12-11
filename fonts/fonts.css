@@ -1,0 +1,6 @@
+/* Lokal eingebundene Schriften (Latin, inkl. Umlaute und ß). Kein Aufruf bei Google, deshalb werden keine IP-Adressen übertragen.
+   Alle vier Schriften stehen unter der SIL Open Font License 1.1 (Quelle: Fontsource). */
+@font-face{font-family:'Bangers';font-style:normal;font-display:swap;font-weight:400;src:url('bangers-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Fredoka One';font-style:normal;font-display:swap;font-weight:400;src:url('fredoka-one-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-display:swap;font-weight:200 1000;src:url('nunito-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:'Bowlby One';font-style:normal;font-display:swap;font-weight:400;src:url('bowlby-one-latin-400-normal.woff2') format('woff2')}

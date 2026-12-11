@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muster-Zug</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="shared/quiz.css">
+<style>:root{--bg1:#4a2508;--bg2:#1a0d04;--accent:#ff9f43;--accent-ink:#3a1b00}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="shared/arcade.js"></script>
+<script src="shared/questions.js"></script>
+<script src="shared/quiz.js"></script>
+<script>
+QuizGame.init({
+  gameId: 'muster', title: 'Muster-Zug', emoji: '🚂', subtitle: 'Setze die Wagen richtig fort.',
+  levels: 8, rounds: 4, levelNames: null,
+  make: function (level) { return Questions.muster(level); }
+});
+</script>
+</body>
+</html>

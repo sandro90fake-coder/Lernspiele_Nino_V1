@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Einmaleins-Rakete</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="shared/quiz.css">
+<style>:root{--bg1:#2b1560;--bg2:#0a0720;--accent:#c4b5fd;--accent-ink:#1b1340}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="shared/arcade.js"></script>
+<script src="shared/questions.js"></script>
+<script src="shared/quiz.js"></script>
+<script>
+QuizGame.init({
+  gameId: 'einmaleins', title: 'Einmaleins-Rakete', emoji: '🚀', subtitle: 'Starte die Rakete mit dem kleinen Einmaleins.',
+  levels: 10, rounds: 4, levelNames: ['Mal 2','Mal 10 und 5','Mal 3','Mal 4','Mal 6','Mal 7','Mal 8','Mal 9','Alles gemischt','Raketen-Profi'],
+  make: function (level) { return Questions.einmaleins(level); }
+});
+</script>
+</body>
+</html>

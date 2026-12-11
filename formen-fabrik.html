@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Formen-Fabrik</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="shared/quiz.css">
+<style>:root{--bg1:#2a1a5e;--bg2:#0d0a24;--accent:#a78bfa;--accent-ink:#1b1340}</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="shared/arcade.js"></script>
+<script src="shared/questions.js"></script>
+<script src="shared/quiz.js"></script>
+<script>
+QuizGame.init({
+  gameId: 'formen', title: 'Formen-Fabrik', emoji: '🔷', subtitle: 'Erkenne Formen, zähle Ecken und sortiere sie.',
+  levels: 6, rounds: 4, levelNames: ['Formen finden','Mehr Formen','Namen','Ecken zählen','Zählen','Ungerade finden'],
+  make: function (level) { return Questions.formen(level); }
+});
+</script>
+</body>
+</html>

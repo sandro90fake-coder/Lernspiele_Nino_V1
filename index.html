@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mathe Arcade</title>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&display=swap');
 :root {
   --dark:#080c14; --card:#111827; --card2:#1e2d45; --border:#1e3a5f;
   --text:#f0f6ff; --muted:#6b8299;
@@ -144,428 +144,370 @@ body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--text);mi
 .modal-btns{display:flex;gap:10px;justify-content:center}
 
 @media(max-width:500px){.hero-title{font-size:2.8rem}.active-profile{flex-wrap:wrap}}
+
+/* ── Konten und Alter (neu) ── */
+button{font-family:'Nunito',sans-serif;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.pick-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;background:var(--card2);border:2px solid var(--border);border-radius:16px;cursor:pointer;min-height:132px;transition:border-color .2s,transform .15s;touch-action:manipulation}
+.pick-item:hover,.pick-item:focus-visible{border-color:var(--green);transform:translateY(-3px)}
+.pick-item .pk-av{font-size:2.6rem;line-height:1}
+.pick-item .pk-name{font-weight:900;font-size:1.05rem;word-break:break-word;text-align:center}
+.pick-item .pk-sub{font-size:.75rem;color:var(--muted);font-weight:700}
+.pick-item.add{border-style:dashed;color:var(--green);justify-content:center}
+.pick-item.add .pk-av{font-size:2.2rem}
+.age-chip{display:inline-block;font-size:.78rem;font-weight:800;color:var(--blue);background:rgba(76,201,240,.12);border:1.5px solid var(--blue);border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.hint-bar{margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(255,214,10,.1);border:1.5px solid rgba(255,214,10,.45);font-weight:700;font-size:.9rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hint-bar.warn{background:rgba(230,57,70,.12);border-color:rgba(230,57,70,.5)}
+.form-error{color:#ff8a8a;font-weight:800;font-size:.9rem;min-height:1.3em;margin-bottom:8px}
+.form-help{font-size:.78rem;color:var(--muted);font-weight:600;line-height:1.4}
+.age-row{display:flex;align-items:center;gap:10px}
+.age-row button{width:52px;height:52px;border-radius:14px;border:2px solid var(--border);background:var(--card2);font-size:1.6rem;font-weight:900;cursor:pointer;touch-action:manipulation}
+.age-row output{min-width:5.5em;text-align:center;font-size:1.3rem;font-weight:900}
+.parent-list{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.parent-list .btn-small{text-align:left;padding:12px 14px;font-size:.9rem;min-height:48px}
+.parent-note{font-size:.8rem;color:var(--muted);font-weight:600;line-height:1.5;margin:4px 0 10px}
+.stat-chip{font-size:.78rem;font-weight:800;color:var(--muted)}.stat-chip span{color:var(--text)}
+/* Spielkarten nach Alter */
+.fit-note{font-size:.72rem;font-weight:800;border-radius:6px;padding:2px 8px;width:fit-content;border:1px solid}
+.fit-ok{color:var(--green);border-color:rgba(6,214,160,.5);background:rgba(6,214,160,.1)}
+.fit-young,.fit-old{color:var(--muted);border-color:var(--border);background:rgba(255,255,255,.04)}
+.game-card.dim{opacity:.72}
+/* PIN-Dialog */
+.pin-dots{display:flex;gap:12px;justify-content:center;margin:6px 0 14px}
+.pin-dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);display:block}
+.pin-dots i.on{background:var(--yellow);border-color:var(--yellow)}
+.pin-dots.shake{animation:pinShake .35s}
+@keyframes pinShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:0 auto 14px}
+.key{min-height:62px;font-size:1.6rem;font-weight:900;border-radius:14px;border:2px solid var(--border);background:var(--card2);cursor:pointer;touch-action:manipulation}
+.key:active{background:var(--border)}
+.key.empty{visibility:hidden}
+.pin-msg{min-height:1.4em;font-weight:800;font-size:.9rem;color:#ff8a8a;margin-bottom:8px}
+.modal input[type=text],.modal input[type=file]{width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
 <div class="bg-road"></div>
 <div class="stars" id="stars"></div>
 
-<!-- Delete confirm modal -->
-<div class="modal-bg" id="deleteModal">
-  <div class="modal">
-    <h3>Profil loeschen?</h3>
-    <p id="deleteModalText">Wirklich loeschen? Alle Punkte und Errungenschaften gehen verloren.</p>
-    <div class="modal-btns">
-      <button class="btn-save" style="background:linear-gradient(135deg,var(--red),#c1121f);box-shadow:0 4px 0 #8b0000" onclick="confirmDelete()">Loeschen</button>
-      <button class="btn-cancel" onclick="closeModal()">Abbrechen</button>
-    </div>
-  </div>
+<div class="modal-bg" id="modalBg" role="presentation">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
 </div>
 
-<div class="page">
-  <!-- Hero -->
+<main class="page">
   <header class="hero">
-    <div class="hero-badge">&#x1F3AE; Lernspiele fuer Kinder</div>
+    <div class="hero-badge">&#x1F3AE; Lernspiele f&uuml;r Kinder</div>
     <h1 class="hero-title">Mathe<span class="accent">Arcade</span></h1>
-    <p class="hero-sub">Profil auswaehlen, Spiel starten und Punkte sammeln!</p>
+    <p class="hero-sub">Profil w&auml;hlen, Spiel starten und Punkte sammeln!</p>
   </header>
 
-  <!-- Profile panel -->
-  <div class="profile-panel" id="profilePanel">
-    <div class="panel-title">&#x1F464; Spieler-Profil</div>
+  <div id="storageWarn" class="hint-bar warn" style="display:none;margin-bottom:16px">&#9888; In diesem Browser kann nichts gespeichert werden (z.&nbsp;B. privater Modus). Du kannst spielen, aber Punkte gehen verloren.</div>
 
-    <!-- No profile state -->
-    <div id="noProfileState" class="no-profile-msg">
-      <p>Noch kein Profil &mdash; leg eines an um Punkte zu speichern!</p>
-      <button class="btn-save" onclick="showCreateForm()">+ Neues Profil erstellen</button>
-    </div>
+  <section class="profile-panel" id="panel" aria-live="polite"></section>
 
-    <!-- Active profile display -->
-    <div id="activeProfileState" style="display:none">
-      <div class="active-profile">
-        <div class="profile-avatar-big" id="activeAvatar" onclick="showCreateForm(true)">&#x1F600;</div>
-        <div class="profile-info">
-          <div class="profile-name-display" id="activeName">Name</div>
-          <div class="profile-stats-row" id="activeStatsRow"></div>
-        </div>
-      </div>
-      <div class="profile-actions">
-        <button class="btn-small btn-edit"   onclick="showCreateForm(true)">&#x270F; Bearbeiten</button>
-        <button class="btn-small btn-switch" onclick="toggleProfileList()">&#x1F504; Wechseln</button>
-        <button class="btn-small btn-new"    onclick="showCreateForm(false)">+ Neues Profil</button>
-        <button class="btn-small btn-del"    onclick="askDelete()">&#x1F5D1; Loeschen</button>
-      </div>
-      <!-- Profile list -->
-      <div class="profile-list" id="profileList"></div>
-    </div>
-
-    <!-- Create / Edit form -->
-    <div class="profile-form" id="profileForm">
-      <div class="form-title" id="formTitle">Neues Profil erstellen</div>
-      <div class="form-row">
-        <label>Name</label>
-        <input class="form-input" id="formName" type="text" placeholder="z.B. Max" maxlength="16" />
-      </div>
-      <div class="form-row">
-        <label>Avatar auswaehlen</label>
-        <div class="avatar-picker" id="avatarPicker"></div>
-      </div>
-      <div class="form-btns">
-        <button class="btn-save" onclick="saveProfile()">Speichern</button>
-        <button class="btn-cancel" onclick="cancelForm()">Abbrechen</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Games -->
   <div class="section-head">
     <h2>&#x1F3AE; Spiele</h2>
     <div class="section-line"></div>
   </div>
-  <div class="games-grid">
+  <div class="games-grid" id="games"></div>
+  <footer class="footer">Mathe Arcade &#x1F3C6; Spa&szlig; beim Lernen &middot; Alle Daten bleiben auf diesem Ger&auml;t</footer>
+</main>
 
-    <a class="game-card theme-orange" id="card-auto" href="auto-mathe-rennen.html" onclick="addRipple(event)">
-      <div class="card-emoji">&#x1F3CE;</div>
-      <div class="card-tag">&#x1F525; Beliebt</div>
-      <div class="card-title">Auto Mathe-Rennen</div>
-      <div class="card-desc">Rechne richtig und ruste deinen Rennwagen auf!</div>
-      <div class="card-best" id="best-auto"></div>
-      <div class="card-meta">
-        <div class="card-meta-info">
-          <div class="card-pill">Level <span>1-10</span></div>
-          <div class="card-pill">Alter <span>6+</span></div>
-        </div>
-        <div class="card-arrow">&#x2192;</div>
-      </div>
-    </a>
-
-    <a class="game-card theme-green" id="card-dino" href="dino-zahlen-jagd.html" onclick="addRipple(event)">
-      <div class="card-emoji">&#x1F996;</div>
-      <div class="card-tag">&#x1F331; Neu</div>
-      <div class="card-title">Dino Zahlen-Jagd</div>
-      <div class="card-desc">Zaehle die Dinos und tippe die richtige Zahl!</div>
-      <div class="card-best" id="best-dino"></div>
-      <div class="card-meta">
-        <div class="card-meta-info">
-          <div class="card-pill">Level <span>1-8</span></div>
-          <div class="card-pill">Alter <span>3+</span></div>
-        </div>
-        <div class="card-arrow">&#x2192;</div>
-      </div>
-    </a>
-
-    <!-- Wo gehört das hin? (active) -->
-    <a class="game-card theme-blue" href="orte-spiel.html" onclick="addRipple(event)">
-      <div class="card-emoji">&#x1F50D;</div>
-      <div class="card-tag">&#x1F3E0; Neu</div>
-      <div class="card-title">Wo geh&ouml;rt das hin?</div>
-      <div class="card-desc">W&auml;hle alle Dinge, die zum Ort passen &mdash; K&uuml;che, Strand, Schule und mehr!</div>
-      <div class="card-meta">
-        <div class="card-meta-info">
-          <div class="card-pill">Level <span>1&ndash;8</span></div>
-          <div class="card-pill">Alter <span>4+</span></div>
-        </div>
-        <div class="card-arrow">&#x2192;</div>
-      </div>
-    </a>
-
-    <!-- Superhelden Lese-Abenteuer (active) -->
-    <a class="game-card theme-purple" href="superhelden-lesen.html" onclick="addRipple(event)">
-      <div class="card-emoji">&#x1F9B8;</div>
-      <div class="card-tag">&#x26A1; Neu</div>
-      <div class="card-title">Superhelden Lese-Abenteuer</div>
-      <div class="card-desc">Lies das Wort und tippe das richtige Bild &mdash; werde vom Lehrling zum Ultra-Held!</div>
-      <div class="card-meta">
-        <div class="card-meta-info">
-          <div class="card-pill">Level <span>1&ndash;8</span></div>
-          <div class="card-pill">Alter <span>5+</span></div>
-        </div>
-        <div class="card-arrow">&#x2192;</div>
-      </div>
-    </a>
-
-    <!-- Farben-Zauber (active) -->
-    <a class="game-card theme-yellow" href="farben-spiel.html" onclick="addRipple(event)">
-      <div class="card-emoji">&#x1F308;</div>
-      <div class="card-tag">&#x1F7E3; Neu</div>
-      <div class="card-title">Farben-Zauber</div>
-      <div class="card-desc">Schau dir das Bild an und tippe die richtige Farbe &mdash; lerne alle Farben des Regenbogens!</div>
-      <div class="card-meta">
-        <div class="card-meta-info">
-          <div class="card-pill">Level <span>1&ndash;10</span></div>
-          <div class="card-pill">Alter <span>3+</span></div>
-        </div>
-        <div class="card-arrow">&#x2192;</div>
-      </div>
-    </a>
-
-    <!-- Uhrzeiten-Held (active) -->
-    <a class="game-card theme-blue" href="uhrzeit-spiel.html" onclick="addRipple(event)">
-      <div class="card-emoji">&#x23F0;</div>
-      <div class="card-tag">&#x23F1; Neu</div>
-      <div class="card-title">Uhrzeiten-Held</div>
-      <div class="card-desc">Schau dir die Uhr an und tippe die richtige Uhrzeit &mdash; volle, halbe und Viertelstunden!</div>
-      <div class="card-meta">
-        <div class="card-meta-info">
-          <div class="card-pill">Level <span>1&ndash;8</span></div>
-          <div class="card-pill">Alter <span>5+</span></div>
-        </div>
-        <div class="card-arrow">&#x2192;</div>
-      </div>
-    </a>
-
-  </div>
-  <footer class="footer">Mathe Arcade &#x1F3C6; Spass beim Lernen</footer>
-</div>
-
+<script src="shared/arcade.js"></script>
 <script>
-var AVATARS = [
-  '\u{1F600}','\u{1F601}','\u{1F602}','\u{1F606}','\u{1F60E}',
-  '\u{1F9B8}','\u{1F9B9}','\u{1F9D1}','\u{1F466}','\u{1F467}',
-  '\u{1F476}','\u{1F9D2}','\u{1F9D3}','\u{1F9D4}','\u{1F9D5}',
-  '\u{1F436}','\u{1F431}','\u{1F43B}','\u{1F984}','\u{1F996}'
-];
+var UI = {
+  auto:         {emoji:'\u{1F3CE}', theme:'orange', desc:'Rechne richtig und rüste deinen Rennwagen auf!'},
+  dino:         {emoji:'\u{1F996}', theme:'green',  desc:'Zähle die Dinos und tippe die richtige Zahl!'},
+  orte:         {emoji:'\u{1F50D}', theme:'blue',   desc:'Wähle alle Dinge, die zum Ort passen: Küche, Strand, Schule und mehr!'},
+  lesen:        {emoji:'\u{1F9B8}', theme:'purple', desc:'Lies das Wort und tippe das richtige Bild, vom Lehrling zum Ultra-Held!'},
+  farben:       {emoji:'\u{1F308}', theme:'yellow', desc:'Schau dir das Bild an und tippe die richtige Farbe!'},
+  uhrzeit:      {emoji:'⏰',     theme:'blue',   desc:'Lies die Uhr: volle, halbe und Viertelstunden!'},
+  formen:       {emoji:'\u{1F537}', theme:'purple', desc:'Erkenne Kreis, Dreieck, Quadrat und mehr, zähle Ecken und Seiten!'},
+  muster:       {emoji:'\u{1F682}', theme:'orange', desc:'Welches Teil kommt als Nächstes? Setze Muster und Reihen fort!'},
+  einmaleins:   {emoji:'\u{1F680}', theme:'purple', desc:'Rechne das kleine Einmaleins und starte die Rakete!'},
+  monstertruck: {emoji:'\u{1F69B}', theme:'orange', desc:'Zähle, rechne und fahr den Monster Truck ins Ziel!'}
+};
+var NEW_GAMES = {formen:1, muster:1, einmaleins:1, monstertruck:1};
+var view = 'auto';          // auto | form | parent
+var editing = false;
+var formAge = 6;
 
-var STORAGE_KEY = 'matheArcadeProfiles';
-var ACTIVE_KEY  = 'matheArcadeActiveProfile';
-var editingExisting = false;
-var pendingDeleteId = null;
+function $(id){ return document.getElementById(id); }
+var esc = Arcade.esc;
 
-// ── Storage helpers ──
-function loadProfiles() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { return {}; }
-}
-function saveProfiles(p) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
-}
-function getActiveId() {
-  return localStorage.getItem(ACTIVE_KEY) || null;
-}
-function setActiveId(id) {
-  localStorage.setItem(ACTIVE_KEY, id);
-}
-function getActiveProfile() {
-  var profiles = loadProfiles();
-  var id = getActiveId();
-  return (id && profiles[id]) ? profiles[id] : null;
-}
+/* ---------- Dialoge ---------- */
+var modalOnClose = null;
+function openModal(html, onClose){ $('modalBox').innerHTML = html; $('modalBg').classList.add('open'); modalOnClose = onClose || null; }
+function closeModal(){ $('modalBg').classList.remove('open'); $('modalBox').innerHTML = ''; var f = modalOnClose; modalOnClose = null; if (f) f(); }
+$('modalBg').addEventListener('click', function(e){ if (e.target === $('modalBg')) closeModal(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('modalBg').classList.contains('open')) closeModal(); });
 
-// ── Profile CRUD ──
-function createProfile(name, avatar) {
-  var profiles = loadProfiles();
-  var id = 'p_' + Date.now();
-  profiles[id] = { id: id, name: name, avatar: avatar, created: Date.now(), games: {} };
-  saveProfiles(profiles);
-  setActiveId(id);
-  return id;
+function confirmDialog(title, text, okLabel, danger){
+  return new Promise(function(resolve){
+    var done = false;
+    openModal('<h3 id="modalTitle">' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="modal-btns">' +
+      '<button class="btn-save" id="mOk" style="' + (danger ? 'background:linear-gradient(135deg,var(--red),#c1121f);box-shadow:0 4px 0 #8b0000;' : '') + '">' + esc(okLabel) + '</button>' +
+      '<button class="btn-cancel" id="mNo">Abbrechen</button></div>', function(){ if (!done) resolve(false); });
+    $('mOk').onclick = function(){ done = true; closeModal(); resolve(true); };
+    $('mNo').onclick = function(){ closeModal(); };
+    $('mNo').focus();
+  });
 }
-function updateProfile(id, name, avatar) {
-  var profiles = loadProfiles();
-  if (!profiles[id]) return;
-  profiles[id].name   = name;
-  profiles[id].avatar = avatar;
-  saveProfiles(profiles);
+function infoDialog(title, text){
+  openModal('<h3 id="modalTitle">' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="modal-btns"><button class="btn-save" id="mOk">OK</button></div>');
+  $('mOk').onclick = closeModal; $('mOk').focus();
 }
-function deleteProfile(id) {
-  var profiles = loadProfiles();
-  delete profiles[id];
-  saveProfiles(profiles);
-  if (getActiveId() === id) {
-    var remaining = Object.keys(profiles);
-    setActiveId(remaining.length > 0 ? remaining[0] : '');
-  }
-}
-
-// ── UI rendering ──
-function renderPanel() {
-  var profile = getActiveProfile();
-  var profiles = loadProfiles();
-  var panel = document.getElementById('profilePanel');
-  var noState = document.getElementById('noProfileState');
-  var activeState = document.getElementById('activeProfileState');
-
-  if (!profile) {
-    panel.classList.remove('has-profile');
-    noState.style.display = 'block';
-    activeState.style.display = 'none';
-  } else {
-    panel.classList.add('has-profile');
-    noState.style.display = 'none';
-    activeState.style.display = 'block';
-
-    document.getElementById('activeAvatar').textContent = profile.avatar;
-    document.getElementById('activeName').textContent   = profile.name;
-
-    // Stats
-    var statsRow = document.getElementById('activeStatsRow');
-    var games = profile.games || {};
-    var totalScore = 0, totalCorrect = 0, gamesPlayed = 0;
-    for (var g in games) {
-      totalScore   += (games[g].bestScore  || 0);
-      totalCorrect += (games[g].totalRight || 0);
-      if (games[g].gamesPlayed) gamesPlayed += games[g].gamesPlayed;
+/* PIN-Dialog. check(pin) liefert ein Promise mit null (richtig) oder einem Fehlertext. Resolve: true bei Erfolg, false bei Abbruch. */
+function pinDialog(title, hint, check){
+  return new Promise(function(resolve){
+    var pin = '', busy = false, ok = false;
+    var keys = '';
+    ['1','2','3','4','5','6','7','8','9'].forEach(function(k){ keys += '<button class="key" data-k="' + k + '">' + k + '</button>'; });
+    keys += '<button class="key empty" tabindex="-1" aria-hidden="true"></button><button class="key" data-k="0">0</button><button class="key" data-k="back" aria-label="Löschen">&#x232B;</button>';
+    openModal('<h3 id="modalTitle">' + esc(title) + '</h3><p>' + esc(hint) + '</p><div class="pin-dots" id="pDots"><i></i><i></i><i></i><i></i></div><div class="pin-msg" id="pMsg"></div><div class="keypad" id="pPad">' + keys + '</div><button class="btn-cancel" id="pCancel">Abbrechen</button>',
+      function(){ document.removeEventListener('keydown', onKey); if (!ok) resolve(false); });
+    function draw(){ var d = $('pDots').children; for (var i = 0; i < 4; i++) d[i].className = i < pin.length ? 'on' : ''; }
+    function press(k){
+      if (busy) return;
+      if (k === 'back') pin = pin.slice(0, -1); else if (pin.length < 4) pin += k;
+      $('pMsg').textContent = ''; draw();
+      if (pin.length === 4){
+        busy = true;
+        check(pin).then(function(err){
+          if (!err){ ok = true; closeModal(); resolve(true); return; }
+          $('pMsg').textContent = err; var dots = $('pDots'); dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+          pin = ''; draw(); busy = false;
+        });
+      }
     }
-    statsRow.innerHTML =
-      '<div class="mini-stat">&#x1F3AE; Gespielt <span>' + gamesPlayed + '</span></div>' +
-      '<div class="mini-stat">&#x2B50; Punkte <span>' + totalScore + '</span></div>' +
-      '<div class="mini-stat">&#x2705; Richtig <span>' + totalCorrect + '</span></div>';
-
-    // Profile list
-    renderProfileList(profiles);
-  }
-
-  // Update game cards best scores
-  updateGameCards(profile);
-  closeProfileForm();
+    function onKey(e){ if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('back'); }
+    document.addEventListener('keydown', onKey);
+    $('pPad').onclick = function(e){ var b = e.target.closest('.key'); if (b && b.dataset.k) press(b.dataset.k); };
+    $('pCancel').onclick = closeModal;
+  });
 }
 
-function renderProfileList(profiles) {
-  var activeId = getActiveId();
-  var list = document.getElementById('profileList');
-  var ids = Object.keys(profiles);
-  var html = '';
-  for (var i = 0; i < ids.length; i++) {
-    var p = profiles[ids[i]];
-    var isActive = p.id === activeId;
-    var games = p.games || {};
-    var total = 0;
-    for (var g in games) total += (games[g].bestScore || 0);
-    html += '<div class="profile-item' + (isActive ? ' active-item' : '') + '" onclick="switchProfile(\'' + p.id + '\')">' +
-      '<div class="pi-avatar">' + p.avatar + '</div>' +
-      '<div class="pi-info"><div class="pi-name">' + escHtml(p.name) + '</div>' +
-      '<div class="pi-sub">' + total + ' Punkte gesamt</div></div>' +
-      (isActive ? '<div class="pi-check">&#x2714;</div>' : '') +
-      '</div>';
-  }
-  html += '<button class="list-close" onclick="toggleProfileList()">Schliessen</button>';
-  list.innerHTML = html;
+/* ---------- Profil-Bereich ---------- */
+function ageText(p){ var a = Arcade.getAge(p); return a == null ? null : a + (a === 1 ? ' Jahr' : ' Jahre'); }
+
+function renderPanel(){
+  var panel = $('panel'), profiles = Arcade.loadProfiles(), ids = Object.keys(profiles);
+  var active = Arcade.getActiveProfile();
+  panel.classList.toggle('has-profile', !!active);
+  if (view === 'form') return renderForm(panel, active);
+  if (view === 'parent' && active) return renderParent(panel, active);
+  view = 'auto';
+  if (active) return renderActive(panel, active);
+  if (!ids.length) return renderWelcome(panel);
+  renderPick(panel, profiles, ids);
+}
+function renderWelcome(panel){
+  panel.innerHTML = '<div class="panel-title">&#x1F44B; Willkommen!</div><div class="no-profile-msg"><p>Leg ein Profil an, damit Punkte und Level gespeichert werden und die Spiele zum Alter passen.</p><button class="btn-save" id="bNew">+ Neues Profil erstellen</button></div>';
+  $('bNew').onclick = function(){ openForm(false); };
+}
+function renderPick(panel, profiles, ids){
+  var h = '<div class="panel-title">&#x1F449; Wer spielt heute?</div><div class="pick-grid">';
+  ids.forEach(function(id){
+    var p = profiles[id], a = ageText(p);
+    h += '<button class="pick-item" data-id="' + esc(id) + '"><span class="pk-av">' + esc(p.avatar) + '</span><span class="pk-name">' + esc(p.name) + '</span><span class="pk-sub">' + (a ? esc(a) : 'Alter fehlt') + (p.pinHash ? ' &middot; &#x1F512;' : '') + '</span></button>';
+  });
+  h += '<button class="pick-item add" id="bAdd"><span class="pk-av">+</span><span class="pk-name">Neu</span></button></div>';
+  panel.innerHTML = h;
+  $('bAdd').onclick = function(){ openForm(false); };
+  Array.prototype.forEach.call(panel.querySelectorAll('.pick-item[data-id]'), function(b){ b.onclick = function(){ chooseProfile(b.dataset.id); }; });
+}
+function chooseProfile(id){
+  var p = Arcade.loadProfiles()[id]; if (!p) return;
+  if (!p.pinHash) return Arcade.login(id).then(refresh);
+  pinDialog('Hallo ' + p.name + '!', 'Gib deine PIN ein.', function(pin){
+    return Arcade.login(id, pin).then(function(r){ return r.ok ? null : r.error; });
+  }).then(function(ok){ if (ok) refresh(); });
+}
+function renderActive(panel, p){
+  var t = Arcade.totals(p), a = ageText(p), streak = (p.stats && p.stats.dayStreak) || 0;
+  var h = '<div class="panel-title">&#x1F464; Spieler-Profil</div><div class="active-profile"><div class="profile-avatar-big" aria-hidden="true">' + esc(p.avatar) + '</div><div class="profile-info">' +
+    '<div class="profile-name-display">' + esc(p.name) + (a ? '<span class="age-chip">' + esc(a) + '</span>' : '') + '</div><div class="profile-stats-row">' +
+    '<div class="stat-chip">&#x1F3AE; Gespielt <span>' + t.played + '</span></div><div class="stat-chip">&#x2B50; Punkte <span>' + t.score + '</span></div><div class="stat-chip">&#x2705; Richtig <span>' + t.right + '</span></div>' +
+    (streak > 1 ? '<div class="stat-chip">&#x1F525; Tage in Folge <span>' + streak + '</span></div>' : '') + '</div></div></div>';
+  if (!a) h += '<div class="hint-bar">&#x1F382; Das Alter fehlt noch, damit die Spiele zum Level passen. <button class="btn-small btn-edit" id="bFixAge">Alter eintragen</button></div>';
+  h += '<div class="profile-actions"><button class="btn-small btn-switch" id="bSwitch">&#x1F504; Wechseln</button><button class="btn-small btn-edit" id="bEdit">&#x270F; Bearbeiten</button><button class="btn-small btn-new" id="bNew2">+ Neues Profil</button><button class="btn-small btn-del" id="bParent">&#x1F512; Eltern-Bereich</button></div>';
+  panel.innerHTML = h;
+  $('bSwitch').onclick = function(){ Arcade.logout(); refresh(); };
+  $('bEdit').onclick = function(){ openForm(true); };
+  $('bNew2').onclick = function(){ openForm(false); };
+  $('bParent').onclick = function(){ view = 'parent'; renderPanel(); };
+  if ($('bFixAge')) $('bFixAge').onclick = function(){ openForm(true); };
 }
 
-function updateGameCards(profile) {
-  var games = profile ? (profile.games || {}) : {};
-  var map = { auto: 'best-auto', dino: 'best-dino' };
-  for (var key in map) {
-    var el = document.getElementById(map[key]);
-    if (!el) continue;
-    if (games[key] && games[key].bestScore > 0) {
-      el.textContent = '\u2B50 Bestpunktzahl: ' + games[key].bestScore;
-      el.classList.add('visible');
-    } else {
-      el.textContent = '';
-      el.classList.remove('visible');
-    }
-  }
-}
-
-function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ── Avatar picker ──
-function buildAvatarPicker(selected) {
-  var picker = document.getElementById('avatarPicker');
-  picker.innerHTML = '';
-  var sel = selected || AVATARS[0];
-  for (var i = 0; i < AVATARS.length; i++) {
-    var btn = document.createElement('div');
-    btn.className = 'av-opt' + (AVATARS[i] === sel ? ' selected' : '');
-    btn.textContent = AVATARS[i];
-    btn.setAttribute('data-av', AVATARS[i]);
-    btn.onclick = (function(av, b) {
-      return function() {
-        document.querySelectorAll('.av-opt').forEach(function(x){ x.classList.remove('selected'); });
-        b.classList.add('selected');
-      };
-    })(AVATARS[i], btn);
-    picker.appendChild(btn);
-  }
-}
-function getSelectedAvatar() {
-  var sel = document.querySelector('.av-opt.selected');
-  return sel ? sel.getAttribute('data-av') : AVATARS[0];
-}
-
-// ── Form actions ──
-function showCreateForm(editing) {
-  editingExisting = !!editing;
-  document.getElementById('profileForm').classList.add('open');
-  document.getElementById('noProfileState').style.display = 'none';
-  document.getElementById('activeProfileState').style.display = 'none';
-  var profile = editingExisting ? getActiveProfile() : null;
-  document.getElementById('formTitle').textContent = editingExisting ? 'Profil bearbeiten' : 'Neues Profil';
-  document.getElementById('formName').value = profile ? profile.name : '';
-  buildAvatarPicker(profile ? profile.avatar : AVATARS[0]);
-}
-function cancelForm() {
-  closeProfileForm();
+/* ---------- Formular ---------- */
+var chosenAvatar = Arcade.AVATARS[0];
+function openForm(isEdit){
+  editing = isEdit; view = 'form';
+  var p = isEdit ? Arcade.getActiveProfile() : null;
+  chosenAvatar = p ? p.avatar : Arcade.AVATARS[0];
+  var a = p ? Arcade.getAge(p) : null;
+  formAge = a != null ? a : 6;
   renderPanel();
 }
-function closeProfileForm() {
-  document.getElementById('profileForm').classList.remove('open');
+function renderForm(panel, active){
+  var p = editing ? active : null;
+  var av = '';
+  Arcade.AVATARS.forEach(function(x){ av += '<button type="button" class="av-opt' + (x === chosenAvatar ? ' selected' : '') + '" data-av="' + x + '" aria-label="Avatar ' + x + '">' + x + '</button>'; });
+  panel.innerHTML = '<div class="profile-form open"><div class="form-title">' + (editing ? 'Profil bearbeiten' : 'Neues Profil') + '</div>' +
+    '<div class="form-row"><label for="fName">Name</label><input class="form-input" id="fName" type="text" maxlength="16" autocomplete="off" placeholder="z.B. Max" value="' + esc(p ? p.name : '') + '"></div>' +
+    '<div class="form-row"><label id="fAgeLbl">Alter</label><div class="age-row" role="group" aria-labelledby="fAgeLbl"><button type="button" id="fAgeMinus" aria-label="Jünger">&minus;</button><output id="fAge" aria-live="polite"></output><button type="button" id="fAgePlus" aria-label="Älter">+</button></div><div class="form-help">Das Alter bestimmt, welche Spiele zuerst kommen und auf welchem Level sie starten.</div></div>' +
+    '<div class="form-row"><label>Avatar</label><div class="avatar-picker" id="fAvatars">' + av + '</div></div>' +
+    (editing ? '' : '<div class="form-row"><label for="fPin">PIN (freiwillig, 4 Ziffern)</label><input class="form-input" id="fPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="leer lassen = keine PIN"><div class="form-help">Die PIN verhindert nur, dass jemand versehentlich in dein Profil wechselt. Sie ist kein sicherer Passwortschutz.</div></div>') +
+    '<div class="form-error" id="fErr" role="alert"></div><div class="form-btns"><button class="btn-save" id="fSave">Speichern</button><button class="btn-cancel" id="fCancel">Abbrechen</button></div></div>';
+  function drawAge(){ $('fAge').textContent = formAge + ' Jahre'; $('fAgeMinus').disabled = formAge <= Arcade.MIN_AGE; $('fAgePlus').disabled = formAge >= Arcade.MAX_AGE; }
+  drawAge();
+  $('fAgeMinus').onclick = function(){ formAge = Math.max(Arcade.MIN_AGE, formAge - 1); drawAge(); };
+  $('fAgePlus').onclick = function(){ formAge = Math.min(Arcade.MAX_AGE, formAge + 1); drawAge(); };
+  Array.prototype.forEach.call(panel.querySelectorAll('.av-opt'), function(b){ b.onclick = function(){ chosenAvatar = b.dataset.av; Array.prototype.forEach.call(panel.querySelectorAll('.av-opt'), function(x){ x.classList.toggle('selected', x === b); }); }; });
+  $('fCancel').onclick = function(){ view = 'auto'; renderPanel(); };
+  $('fSave').onclick = saveForm;
+  $('fName').addEventListener('keydown', function(e){ if (e.key === 'Enter') saveForm(); });
+  $('fName').focus();
 }
-function saveProfile() {
-  var name = document.getElementById('formName').value.trim();
-  if (!name) { document.getElementById('formName').focus(); return; }
-  var avatar = getSelectedAvatar();
-  if (editingExisting) {
-    var id = getActiveId();
-    if (id) updateProfile(id, name, avatar);
+function formError(msg){ $('fErr').textContent = msg; }
+function saveForm(){
+  var name = $('fName').value, pin = $('fPin') ? $('fPin').value : '';
+  if (pin && !/^\d{4}$/.test(pin)) return formError('Die PIN besteht aus genau 4 Ziffern.');
+  var done = function(r){
+    if (!r.ok) return formError(r.error);
+    view = 'auto'; refresh();
+  };
+  if (editing){
+    var id = Arcade.getActiveId();
+    done(Arcade.updateProfile(id, {name: name, age: formAge, avatar: chosenAvatar}));
   } else {
-    createProfile(name, avatar);
+    Arcade.createProfile({name: name, age: formAge, avatar: chosenAvatar, pin: pin || null}).then(done);
   }
-  renderPanel();
 }
 
-// ── Switch / Delete ──
-function switchProfile(id) {
-  setActiveId(id);
-  renderPanel();
-  document.getElementById('profileList').classList.remove('open');
+/* ---------- Eltern-Bereich ---------- */
+function renderParent(panel, p){
+  panel.innerHTML = '<div class="panel-title">&#x1F512; Eltern-Bereich</div><div class="parent-note">F&uuml;r ' + esc(p.name) + '. Alles hier bleibt auf diesem Ger&auml;t. Mit einer Sicherung k&ouml;nnen Profile auf ein anderes Ger&auml;t umziehen.</div><div class="parent-list">' +
+    '<button class="btn-small btn-edit" id="pPin">' + (p.pinHash ? '&#x1F511; PIN &auml;ndern oder entfernen' : '&#x1F511; PIN festlegen') + '</button>' +
+    '<button class="btn-small btn-switch" id="pExport">&#x1F4BE; Sicherung herunterladen</button>' +
+    '<button class="btn-small btn-switch" id="pImport">&#x1F4C2; Sicherung wiederherstellen</button>' +
+    '<button class="btn-small btn-del" id="pDel">&#x1F5D1; Dieses Profil l&ouml;schen</button>' +
+    '<button class="btn-small btn-del" id="pAll">&#x26A0; Alle Daten auf diesem Ger&auml;t l&ouml;schen</button>' +
+    '<button class="btn-cancel" id="pBack">Zur&uuml;ck</button></div><input type="file" id="pFile" accept="application/json,.json" style="display:none">';
+  $('pBack').onclick = function(){ view = 'auto'; renderPanel(); };
+  $('pPin').onclick = function(){ changePin(p); };
+  $('pExport').onclick = doExport;
+  $('pImport').onclick = function(){ $('pFile').click(); };
+  $('pFile').onchange = doImport;
+  $('pDel').onclick = function(){ deleteCurrent(p); };
+  $('pAll').onclick = deleteAll;
 }
-function toggleProfileList() {
-  document.getElementById('profileList').classList.toggle('open');
+function pinChoice(){
+  return new Promise(function(resolve){
+    var chosen = null;
+    openModal('<h3 id="modalTitle">PIN</h3><p>Was m\u00F6chtest du tun?</p><div class="modal-btns" style="flex-wrap:wrap">' +
+      '<button class="btn-save" id="mNew">Neue PIN</button>' +
+      '<button class="btn-save" id="mRem" style="background:linear-gradient(135deg,var(--red),#c1121f);box-shadow:0 4px 0 #8b0000">PIN entfernen</button>' +
+      '<button class="btn-cancel" id="mNo">Abbrechen</button></div>', function(){ resolve(chosen); });
+    $('mNew').onclick = function(){ chosen = 'new'; closeModal(); };
+    $('mRem').onclick = function(){ chosen = 'remove'; closeModal(); };
+    $('mNo').onclick = closeModal;
+  });
 }
-function askDelete() {
-  var p = getActiveProfile();
-  if (!p) return;
-  pendingDeleteId = getActiveId();
-  document.getElementById('deleteModalText').textContent =
-    'Profil "' + p.name + '" wirklich loeschen? Alle Punkte gehen verloren.';
-  document.getElementById('deleteModal').classList.add('open');
+function changePin(p){
+  var oldPin = '';
+  var verify = p.pinHash
+    ? pinDialog('Alte PIN', 'Gib zuerst die aktuelle PIN ein.', function(pin){ return Arcade.verifyPin(p.id, pin).then(function(g){ if (g) oldPin = pin; return g ? null : 'Falsche PIN.'; }); })
+    : Promise.resolve(true);
+  verify.then(function(ok){
+    if (!ok) return;
+    var choice = p.pinHash ? pinChoice() : Promise.resolve('new');
+    return choice.then(function(c){
+      if (!c) return;
+      if (c === 'remove') return Arcade.setPin(p.id, oldPin, null).then(function(r){ infoDialog(r.ok ? 'PIN entfernt' : 'Fehler', r.ok ? 'Das Profil hat jetzt keine PIN mehr.' : r.error); });
+      var first = '';
+      return pinDialog('Neue PIN', 'W\u00E4hle 4 Ziffern.', function(pin){ first = pin; return Promise.resolve(null); }).then(function(ok1){
+        if (!ok1) return;
+        return pinDialog('PIN wiederholen', 'Gib dieselbe PIN noch einmal ein.', function(pin){ return Promise.resolve(pin === first ? null : 'Die PINs sind verschieden.'); }).then(function(ok2){
+          if (!ok2) return;
+          return Arcade.setPin(p.id, oldPin, first).then(function(r){ infoDialog(r.ok ? 'PIN gespeichert' : 'Fehler', r.ok ? 'Merk dir die neue PIN gut.' : r.error); });
+        });
+      });
+    });
+  }).then(function(){ renderPanel(); });
 }
-function confirmDelete() {
-  if (pendingDeleteId) deleteProfile(pendingDeleteId);
-  pendingDeleteId = null;
-  closeModal();
-  renderPanel();
+function doExport(){
+  var blob = new Blob([Arcade.exportData()], {type: 'application/json'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'mathe-arcade-sicherung-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-function closeModal() {
-  document.getElementById('deleteModal').classList.remove('open');
+function doImport(e){
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var r = Arcade.importData(String(rd.result));
+    infoDialog(r.ok ? 'Wiederhergestellt' : 'Das hat nicht geklappt', r.ok ? (r.added + ' Profil(e) hinzugefügt, ' + r.skipped + ' übersprungen (gab es schon).') : r.error);
+    refresh();
+  };
+  rd.onerror = function(){ infoDialog('Das hat nicht geklappt', 'Die Datei konnte nicht gelesen werden.'); };
+  rd.readAsText(f); e.target.value = '';
+}
+function deleteCurrent(p){
+  confirmDialog('Profil löschen?', '„' + p.name + '“ wirklich löschen? Alle Punkte und Level gehen verloren.', 'Löschen', true).then(function(yes){
+    if (!yes) return;
+    var run = function(pin){ return Arcade.deleteProfile(p.id, pin); };
+    if (!p.pinHash) return run('').then(function(){ view = 'auto'; refresh(); });
+    return pinDialog('PIN eingeben', 'Zum Löschen brauchst du die PIN.', function(pin){ return run(pin).then(function(r){ return r.ok ? null : r.error; }); }).then(function(ok){ if (ok){ view = 'auto'; refresh(); } });
+  });
+}
+function deleteAll(){
+  confirmDialog('Alles löschen?', 'Damit werden alle Profile und Punkte auf diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden. Mach vorher eine Sicherung.', 'Alles löschen', true).then(function(yes){
+    if (!yes) return; Arcade.deleteEverything(); view = 'auto'; refresh();
+  });
 }
 
-// ── Ripple ──
-function addRipple(e) {
-  var card = e.currentTarget;
-  var rect = card.getBoundingClientRect();
-  var el = document.createElement('div');
-  el.className = 'ripple-el';
-  el.style.left = (e.clientX - rect.left) + 'px';
-  el.style.top  = (e.clientY - rect.top)  + 'px';
-  card.appendChild(el);
-  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 500);
+/* ---------- Spielkarten ---------- */
+function renderGames(){
+  var p = Arcade.getActiveProfile(), age = p ? Arcade.getAge(p) : null;
+  var list = age != null ? Arcade.gamesForAge(age) : Arcade.GAMES.slice().sort(function(a, b){ return a.minAge - b.minAge; });
+  var h = '';
+  list.forEach(function(g){
+    var u = UI[g.id] || {emoji:'\u{1F3AE}', theme:'blue', desc:''};
+    var fit = age != null ? Arcade.fitFor(g.id, age) : null;
+    var best = p && p.games[g.id] && p.games[g.id].bestScore > 0 ? p.games[g.id].bestScore : 0;
+    var start = p ? Arcade.recommendedLevel(g.id, g.levels) : null;
+    h += '<a class="game-card theme-' + u.theme + (fit && fit !== 'ok' ? ' dim' : '') + '" href="' + esc(g.href) + '" data-game="' + esc(g.id) + '">' +
+      '<div class="card-emoji" aria-hidden="true">' + u.emoji + '</div>' +
+      (NEW_GAMES[g.id] ? '<div class="card-tag">&#x2728; Neu</div>' : '') +
+      '<div class="card-title">' + esc(g.title) + '</div><div class="card-desc">' + esc(u.desc) + '</div>' +
+      (fit ? '<div class="fit-note fit-' + fit + '">' + (fit === 'ok' ? '&#x2714; Passt zu deinem Alter' + (start > 1 ? ' &middot; Start Level ' + start : '') : fit === 'young' ? 'Etwas schwerer, für Größere' : 'Eher für Jüngere') + '</div>' : '') +
+      (best ? '<div class="card-best visible">⭐ Bestpunktzahl: ' + best + '</div>' : '') +
+      '<div class="card-meta"><div class="card-meta-info"><div class="card-pill">Level <span>' + g.levels + '</span></div><div class="card-pill">Alter <span>' + g.minAge + '–' + g.maxAge + '</span></div></div><div class="card-arrow" aria-hidden="true">&#x2192;</div></div></a>';
+  });
+  $('games').innerHTML = h;
+  Array.prototype.forEach.call($('games').querySelectorAll('.game-card'), function(c){ c.addEventListener('click', addRipple); });
 }
+function addRipple(e){
+  var card = e.currentTarget, rect = card.getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'ripple-el'; el.style.left = (e.clientX - rect.left) + 'px'; el.style.top = (e.clientY - rect.top) + 'px';
+  card.appendChild(el); setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 500);
+}
+function refresh(){ renderPanel(); renderGames(); }
 
-// ── Stars ──
 (function(){
-  var s = document.getElementById('stars');
-  for (var i = 0; i < 80; i++) {
-    var el = document.createElement('div');
-    el.className = 'star';
-    var size = Math.random() * 2 + 0.5;
-    el.style.cssText = 'width:'+size+'px;height:'+size+'px;left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*4)+'s;animation-duration:'+(2+Math.random()*4)+'s;';
+  var s = $('stars');
+  for (var i = 0; i < 80; i++){
+    var el = document.createElement('div'); el.className = 'star'; var size = Math.random() * 2 + 0.5;
+    el.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (Math.random() * 100) + '%;top:' + (Math.random() * 100) + '%;animation-delay:' + (Math.random() * 4) + 's;animation-duration:' + (2 + Math.random() * 4) + 's';
     s.appendChild(el);
   }
-  renderPanel();
+  try { localStorage.setItem('mt_probe', '1'); localStorage.removeItem('mt_probe'); } catch (e) { $('storageWarn').style.display = 'flex'; }
+  refresh();
 })();
 </script>
 </body>
