@@ -1,0 +1,95 @@
+/* Gemeinsames Aussehen der Quiz-Spiele (Formen-Fabrik, Muster-Zug, Einmaleins-Rakete).
+   Jedes Spiel setzt nur --bg1, --bg2 und --accent. */
+:root{--bg1:#0d1b3a;--bg2:#080c14;--accent:#a78bfa;--accent-ink:#1b1340;--card:#111827;--card2:#1e2d45;--line:#2a4065;--text:#f0f6ff;--muted:#9bb0c7;--good:#06d6a0;--bad:#ff6b6b;--gold:#ffd60a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:'Nunito',system-ui,sans-serif;font-weight:700;color:var(--text);background:radial-gradient(ellipse 120% 70% at 50% 0%,var(--bg1),var(--bg2) 70%) fixed;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app{max-width:780px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:100vh;display:flex;flex-direction:column}
+.screen{flex:1;display:none;flex-direction:column;gap:12px}
+.screen.active{display:flex}
+h1,h2{font-family:'Fredoka One','Nunito',sans-serif;font-weight:400;line-height:1.1;text-wrap:balance}
+
+.btn{font-family:'Fredoka One','Nunito',sans-serif;font-size:clamp(20px,3.6vw,28px);color:var(--accent-ink);background:var(--accent);border:0;border-radius:20px;padding:14px 30px;min-height:64px;box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 50%,#000);transition:transform .08s,box-shadow .08s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 50%,#000)}
+.btn.ghost{background:var(--card2);color:var(--text);border:2px solid var(--line);box-shadow:0 5px 0 #000}
+.btn.ghost:active{box-shadow:0 1px 0 #000}
+.btn.icon{width:52px;min-height:52px;height:52px;padding:0;border-radius:16px;font-size:22px}
+.btn.icon svg{width:26px;height:26px}
+
+/* Start- und Endbildschirme */
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.center h1{font-size:clamp(34px,8vw,58px);color:var(--accent)}
+.center p{font-size:clamp(16px,2.6vw,21px);color:var(--muted);max-width:34ch}
+.big-emoji{font-size:clamp(70px,16vw,110px);line-height:1}
+.back{align-self:flex-start;color:var(--muted);font-weight:800;text-decoration:none;padding:10px 4px;font-size:1rem}
+.back:hover{color:var(--text)}
+.stack{display:flex;flex-direction:column;gap:12px;width:min(100%,420px)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,440px)}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 6px}
+.stat span{display:block;font-size:.85rem;color:var(--muted)}
+.stat b{font-family:'Fredoka One',sans-serif;font-weight:400;font-size:1.8rem}
+.stars{display:flex;gap:8px;justify-content:center;font-size:clamp(46px,10vw,70px);line-height:1}
+.stars i{font-style:normal;color:var(--gold)}.stars i.off{color:#34425a}
+.record{background:var(--gold);color:#3a2d00;border-radius:14px;padding:8px 18px;font-family:'Fredoka One',sans-serif;font-size:1.3rem}
+
+/* Spiel */
+.hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 12px;min-height:46px;font-weight:800}
+.chip b{font-family:'Fredoka One',sans-serif;font-weight:400;font-size:1.25rem}
+.chip.level{flex:1;min-width:190px;justify-content:space-between}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;border:3px solid var(--line);background:transparent}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.dots i.cur{border-color:var(--gold);background:var(--gold)}
+.progress{height:10px;background:var(--card2);border-radius:6px;overflow:hidden}
+.progress>div{height:100%;width:0;background:var(--accent);transition:width .5s ease}
+.stage{flex:1;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0}
+.prompt{display:flex;align-items:center;gap:12px}
+.prompt h2{font-size:clamp(24px,5vw,38px);text-align:center}
+.visual{display:flex;align-items:center;justify-content:center;max-width:100%}
+.visual svg{max-width:100%;height:auto}
+.shape-scene{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:560px}
+.equation{font-family:'Fredoka One',sans-serif;font-size:clamp(46px,11vw,92px);letter-spacing:.04em;color:var(--text)}
+.opts{display:grid;gap:clamp(10px,2.4vw,18px);width:100%}
+.opts.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opt{background:var(--card2);border:3px solid var(--line);border-radius:22px;min-height:clamp(88px,15vw,120px);display:flex;align-items:center;justify-content:center;padding:8px;box-shadow:0 7px 0 #000;transition:transform .08s,box-shadow .08s,background .15s}
+.opt:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #000}
+.opt.number{font-family:'Fredoka One',sans-serif;font-size:clamp(38px,9vw,64px)}
+.opt.text{font-family:'Fredoka One',sans-serif;font-size:clamp(22px,4.6vw,34px);line-height:1.1}
+.opt.visual svg{width:min(100%,92px);height:auto}
+.opt.right{background:#0b3d33;border-color:var(--good);box-shadow:0 7px 0 var(--good)}
+.opt.wrong{background:#4a1c24;border-color:var(--bad);animation:shake .4s}
+.opt:disabled{cursor:default}.opt:disabled:not(.right):not(.wrong){opacity:.5}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.feedback{min-height:38px;text-align:center;font-family:'Fredoka One',sans-serif;font-size:clamp(20px,4vw,30px)}
+.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+
+/* Muster-Zug */
+.train{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px;max-width:100%}
+.loco{width:58px;height:62px;border-radius:12px 22px 8px 8px;background:#f78c1f;border:3px solid #1b2a41;position:relative}
+.loco span{position:absolute;right:8px;top:8px;width:16px;height:16px;border-radius:50%;background:#9ad4ee;border:3px solid #1b2a41}
+.wagon{width:68px;display:flex;flex-direction:column;align-items:center}
+.wagon-body{width:68px;height:62px;background:#fff8e8;border:3px solid #1b2a41;border-radius:12px;display:grid;place-items:center;color:#1b2a41}
+.wagon.hole .wagon-body{background:transparent;border:3px dashed var(--gold);color:var(--gold)}
+.wagon-q,.wagon-n{font-family:'Fredoka One',sans-serif;font-size:1.9rem;line-height:1}
+.wagon .wheels{display:flex;gap:22px;margin-top:-6px}
+.wheels i{width:16px;height:16px;border-radius:50%;background:#1b2a41;border:3px solid #9bb0c7;display:block}
+
+/* Level-Dialog */
+.overlay{position:fixed;inset:0;background:rgba(5,8,16,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}
+.overlay.show{display:flex}
+.overlay .box{background:var(--card);border:3px solid var(--accent);border-radius:26px;padding:26px;max-width:380px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px}
+.overlay h2{font-size:2rem;color:var(--accent)}.overlay p{color:var(--muted)}
+
+/* Profil-Hinweis aus arcade.js */
+#profileBadge{width:100%}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.spark{position:absolute;font-size:26px;margin:-13px 0 0 -13px;animation:fly .8s ease-out forwards;color:var(--gold)}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1) rotate(200deg);opacity:0}}
+@media (max-width:560px){.opts.cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}.wagon,.wagon-body{width:56px}.wagon-body{height:52px}.loco{width:46px;height:52px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
